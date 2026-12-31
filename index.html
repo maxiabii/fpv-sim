@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0f14">
-<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%20%22FPV%20Sim%20-%20Blockviertel%22%2C%20%22short_name%22%3A%20%22FPV%20Sim%22%2C%20%22description%22%3A%20%22FPV-Drohnen-Simulator%20mit%20echter%20Flugphysik%20ueber%20einer%20Minecraft-Stadt.%22%2C%20%22start_url%22%3A%20%22./%22%2C%20%22scope%22%3A%20%22./%22%2C%20%22display%22%3A%20%22fullscreen%22%2C%20%22display_override%22%3A%20%5B%22fullscreen%22%2C%20%22standalone%22%5D%2C%20%22orientation%22%3A%20%22landscape%22%2C%20%22background_color%22%3A%20%22%230b0f14%22%2C%20%22theme_color%22%3A%20%22%230b0f14%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22icon.png%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%2C%20%22purpose%22%3A%20%22any%22%7D%2C%20%7B%22src%22%3A%20%22icon.png%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%2C%20%22purpose%22%3A%20%22maskable%22%7D%5D%7D">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%20%22FPV%20Sim%20-%20Blockviertel%22%2C%20%22short_name%22%3A%20%22FPV%20Sim%22%2C%20%22description%22%3A%20%22FPV-Drohnen-Simulator%20mit%20echter%20Flugphysik%20ueber%20einer%20Minecraft-Stadt.%22%2C%20%22start_url%22%3A%20%22.%2F%22%2C%20%22scope%22%3A%20%22.%2F%22%2C%20%22display%22%3A%20%22fullscreen%22%2C%20%22display_override%22%3A%20%5B%22fullscreen%22%2C%20%22standalone%22%5D%2C%20%22orientation%22%3A%20%22landscape%22%2C%20%22background_color%22%3A%20%22%230b0f14%22%2C%20%22theme_color%22%3A%20%22%230b0f14%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22icon.png%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image%2Fpng%22%2C%20%22purpose%22%3A%20%22any%22%7D%2C%20%7B%22src%22%3A%20%22icon.png%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image%2Fpng%22%2C%20%22purpose%22%3A%20%22maskable%22%7D%5D%7D">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FPV Sim">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
-
 <title>FPV SIM — Blockviertel</title>
 <style>
   :root {
@@ -181,12 +179,42 @@
     font-family: ui-monospace, monospace;
   }
   #touchhint { position: absolute; inset: 0; display: none; }
+  #touchhint.show { display: block; }
   #touchhint .stick {
-    position: absolute; bottom: 8%; width: 22vmin; height: 22vmin; border-radius: 50%;
-    border: 1px solid rgba(120,200,190,0.25); background: rgba(10,20,26,0.28);
+    position: absolute; bottom: 7%; width: 30vmin; height: 30vmin; border-radius: 50%;
+    border: 1px solid rgba(120,200,190,0.3); background: rgba(10,20,26,0.3);
+    touch-action: none; pointer-events: auto; display: flex; align-items: center; justify-content: center;
   }
-  #touchhint .stick.l { left: 4%; }
-  #touchhint .stick.r { right: 4%; }
+  #touchhint .stick.l { left: 3%; }
+  #touchhint .stick.r { right: 3%; }
+  #touchhint .stick .knob {
+    width: 38%; height: 38%; border-radius: 50%;
+    background: rgba(62,230,196,0.35); border: 1px solid rgba(62,230,196,0.65);
+    transition: transform 60ms linear;
+  }
+  #touchhint .stick .lbl {
+    position: absolute; bottom: -18px; left: 0; right: 0; text-align: center;
+    font-size: 10px; letter-spacing: 0.08em; color: rgba(180,215,210,0.6);
+  }
+  #touchhint.dim .stick { opacity: 0.32; }
+  #touchbtns {
+    position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%);
+    display: none; gap: 10px; pointer-events: none;
+  }
+  #touchbtns.show { display: flex; }
+  .tbtn {
+    pointer-events: auto; touch-action: none; font: inherit; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.08em; padding: 14px 22px; border-radius: 12px; min-width: 108px;
+    background: rgba(9,14,19,0.72); color: var(--text);
+    border: 1px solid var(--line); -webkit-user-select: none;
+  }
+  .tbtn.armed { background: var(--warn); color: #1a0d02; border-color: var(--warn); }
+  #diag-text {
+    font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word; color: var(--text);
+    background: rgba(0,0,0,0.35); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; margin: 10px 0 14px; max-height: 42vh; overflow: auto;
+  }
   #loading {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     background: #0b0f14; z-index: 40; flex-direction: column; gap: 14px;
@@ -235,7 +263,14 @@
     <div class="big"><b id="alt">0</b><span>meter</span></div>
   </div>
 
-  <div id="touchhint"><div class="stick l"></div><div class="stick r"></div></div>
+  <div id="touchhint">
+    <div class="stick l" id="tstick-l"><div class="knob"></div><span class="lbl">GAS / YAW</span></div>
+    <div class="stick r" id="tstick-r"><div class="knob"></div><span class="lbl">NEIGEN / ROLLEN</span></div>
+  </div>
+  <div id="touchbtns">
+    <button class="tbtn" id="btn-arm">ARM</button>
+    <button class="tbtn" id="btn-mode">ANGLE</button>
+  </div>
   <div id="toast"></div>
   <div id="fps"></div>
 </div>
@@ -267,6 +302,13 @@
       <kbd>△ / Y</kbd><div>Kamera: FPV → Verfolger → Orbit</div>
       <kbd>Options</kbd><div>Pause</div>
     </div>
+    <h2>Ohne Controller (Touch)</h2>
+    <div class="keys">
+      <kbd>Linker Kreis ↕</kbd><div>Gas — Mitte = Schweben</div>
+      <kbd>Linker Kreis ↔</kbd><div>Yaw</div>
+      <kbd>Rechter Kreis</kbd><div>Neigen und Rollen</div>
+      <kbd>ARM</kbd><div>Motoren scharf (unten in der Mitte)</div>
+    </div>
     <h2>Tastatur</h2>
     <div class="keys">
       <kbd>W / S</kbd><div>Gas erhöhen / verringern</div>
@@ -289,8 +331,8 @@
     <h1 style="font-size:22px">Einstellungen</h1>
     <div class="setting"><label>Gas</label>
       <select id="set-throttle">
-        <option value="trigger">R2 (analog)</option>
         <option value="stick">Linker Stick (Mitte = Schweben)</option>
+        <option value="trigger">R2 (analog)</option>
       </select>
     </div>
     <div class="setting"><label>Startmodus</label>
@@ -323,7 +365,17 @@
     <p class="sub">Weiter mit Options / Esc.</p>
     <button class="btn" id="btn-resume">Weiterfliegen</button>
     <button class="btn ghost" id="btn-restart">Neu starten</button>
+    <button class="btn ghost" id="btn-diag">Stick-Test</button>
     <button class="btn ghost" id="btn-menu">Hauptmenü</button>
+  </div>
+</div>
+
+<div class="overlay" id="diag-panel">
+  <div class="card">
+    <h1 style="font-size:22px">Stick-Test</h1>
+    <p class="sub">Bewege die Sticks. Hier stehen die Rohwerte, die der Browser liefert — damit sehe ich sofort, woran es hängt.</p>
+    <div id="diag-text">…</div>
+    <button class="btn ghost" id="btn-diag-back">Zurück</button>
   </div>
 </div>
 
@@ -356,7 +408,6 @@ window.addEventListener('error', function (e) {
 });
 </script>
 <script>
-/* ==== math.js ==== */
 // math.js - small vec3/quat/mat4 helpers (no dependencies)
 (function (root) {
   const M = {};
@@ -511,7 +562,8 @@ window.addEventListener('error', function (e) {
   if (typeof module !== "undefined" && module.exports) module.exports = M;
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== atlas.js ==== */
+</script>
+<script>
 // atlas.js - procedural 16px pixel-art texture atlas (Minecraft-style blocks)
 (function (root) {
   const TILE = 32;      // atlas cell in px
@@ -738,7 +790,8 @@ window.addEventListener('error', function (e) {
   root.FPVAtlas = { buildAtlas, T };
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== world.js ==== */
+</script>
+<script>
 // world.js - voxel city + chunk meshing + collision queries
 (function (root) {
   const T = root.FPVAtlas.T;
@@ -1165,7 +1218,8 @@ window.addEventListener('error', function (e) {
   root.FPVWorld = { build, BLOCK, W, H, D };
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== gl.js ==== */
+</script>
+<script>
 // gl.js - minimal WebGL renderer for the FPV sim
 (function (root) {
   const M = root.FPVMath;
@@ -1738,7 +1792,8 @@ window.addEventListener('error', function (e) {
   root.FPVRenderer = Renderer;
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== physics.js ==== */
+</script>
+<script>
 // physics.js - quadcopter flight dynamics (rate/acro + angle mode)
 (function (root) {
   const M = root.FPVMath;
@@ -1982,25 +2037,55 @@ window.addEventListener('error', function (e) {
   if (typeof module !== "undefined" && module.exports) module.exports = { Quad, defaultParams };
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== input.js ==== */
-// input.js - PS/Xbox controller (Gamepad API), keyboard and touch fallback
+</script>
+<script>
+// input.js - PS/Xbox controller (Gamepad API, Safari-safe), keyboard and touch fallback
+//
+// Wichtig fuer iOS/Safari:
+//  - Das Gamepad-Objekt aus dem "gamepadconnected"-Event ist eine Momentaufnahme und
+//    aktualisiert sich dort NICHT. Es muss jede Frame neu ueber navigator.getGamepads()
+//    geholt werden, sonst kommen Knopfdruecke und Achsen nie an.
+//  - Die Achsen-Reihenfolge ist nicht ueberall (LX,LY,RX,RY): iOS legt die Trigger
+//    manchmal mitten in die Stick-Achsen. Deshalb wird das Layout erkannt, nicht geraten.
+//  - Knoepfe werden auf Flanken geprueft, sonst schaltet ein gehaltener Knopf jedes Frame.
 (function (root) {
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const dz = (v, d) => (Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d));
+
+  // Kandidaten fuer (LX, LY, RX, RY)
+  const LAYOUTS = [
+    [0, 1, 2, 3], // Standard (Chrome, die meisten Pads)
+    [0, 1, 3, 4], // iOS/PS: Trigger liegt auf Achse 2
+    [0, 1, 4, 5], // Trigger auf 2 und 3
+    [2, 3, 4, 5], // verschobene Belegung
+  ];
 
   function Input(canvas) {
     this.canvas = canvas;
     this.keys = {};
     this.pad = null;
+    this.padIndex = null;
     this.padName = "";
-    this.throttleMode = "trigger"; // 'trigger' (R2) | 'stick' (left stick, centre = hover)
+    this.throttleMode = "stick"; // 'stick' (linker Stick, Mitte = Schweben) | 'trigger' (R2)
     this.hoverThrottle = 0.355;
     this.edges = {};
-    this.touch = { active: false, left: null, right: null, leftVec: [0, 0], rightVec: [0, 0] };
+    this.padPrev = {};
+    this.axStat = [];
+    this.layout = null;
+    this.layoutWhy = "-";
+    this.ui = { arm: false, mode: false };
+    this.touch = { active: false, touched: false, left: null, right: null, leftVec: [0, 0], rightVec: [0, 0], device: false };
     this.lastSource = "keyboard";
     this.keyThrottle = 0;
 
     const self = this;
+
+    // Touch-Geraet? Dann Sticks von Anfang an zeigen.
+    try {
+      this.touch.device = window.matchMedia("(pointer: coarse)").matches ||
+        (navigator.maxTouchPoints || 0) > 0;
+    } catch (e) { this.touch.device = false; }
+
     window.addEventListener("keydown", (e) => {
       if (!self.keys[e.code]) self.edges[e.code] = true;
       self.keys[e.code] = true;
@@ -2009,20 +2094,75 @@ window.addEventListener('error', function (e) {
     window.addEventListener("keyup", (e) => { self.keys[e.code] = false; });
     window.addEventListener("blur", () => { self.keys = {}; });
 
-    window.addEventListener("gamepadconnected", (e) => {
-      self.pad = e.gamepad;
-      self.padName = e.gamepad.id;
-      if (self.onConnect) self.onConnect(self.padName);
-    });
+    // Nur als Hinweis - die echten Werte kommen jede Frame aus getGamepads()
+    window.addEventListener("gamepadconnected", () => { self.padSeen = true; });
     window.addEventListener("gamepaddisconnected", () => {
-      self.pad = null; self.padName = "";
-      if (self.onDisconnect) self.onDisconnect();
+      self.pad = null; self.padIndex = null; self.padName = "";
+      self.padPrev = {}; self.axStat = []; self.layout = null;
     });
 
-    // touch sticks
+    // ---- on-screen Sticks (iPad/Handy) ----
+    const bindStick = (el, which) => {
+      if (!el) return;
+      const knob = el.querySelector(".knob");
+      let id = null, ox = 0, oy = 0, radius = 60;
+      const setVec = (x, y) => {
+        if (which === "left") self.touch.leftVec = [x, y];
+        else self.touch.rightVec = [x, y];
+        if (knob) knob.style.transform = "translate(" + (x * radius * 0.62).toFixed(1) + "px," + (y * radius * 0.62).toFixed(1) + "px)";
+      };
+      const start = (e) => {
+        e.preventDefault();
+        if (id !== null) return;
+        id = e.pointerId;
+        const r = el.getBoundingClientRect();
+        radius = Math.max(30, Math.min(r.width, r.height) / 2);
+        ox = e.clientX; oy = e.clientY;
+        self.touch.active = true;
+        self.touch.touched = true;
+        setVec(0, 0);
+        try { el.setPointerCapture(id); } catch (err) { /* ignore */ }
+      };
+      const move = (e) => {
+        if (id === null || e.pointerId !== id) return;
+        e.preventDefault();
+        let x = (e.clientX - ox) / radius;
+        let y = (e.clientY - oy) / radius;
+        const m = Math.hypot(x, y);
+        if (m > 1) { x /= m; y /= m; }
+        setVec(x, y);
+      };
+      const end = (e) => {
+        if (id === null || (e && e.pointerId !== id)) return;
+        id = null;
+        setVec(0, 0);
+        self.touch.touched = !!(self.touch.left || self.touch.right);
+        if (!self.touch.touched) { self.touch.active = false; }
+      };
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+      el.addEventListener("pointerleave", end);
+      el._reset = () => { id = null; setVec(0, 0); };
+    };
+    bindStick(document.getElementById("tstick-l"), "left");
+    bindStick(document.getElementById("tstick-r"), "right");
+
+    // ---- on-screen Knoepfe ----
+    const tap = (id, key) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("pointerdown", (e) => { e.preventDefault(); self.ui[key] = true; self.touch.active = true; });
+    };
+    tap("btn-arm", "arm");
+    tap("btn-mode", "mode");
+
+    // ---- Fallback: Sticks ueber die ganze Canvas-Haelfte ----
     const rect = () => canvas.getBoundingClientRect();
     canvas.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType === "mouse") return;
+      if (document.getElementById("tstick-l")) return; // DOM-Sticks uebernehmen
       const r = rect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
@@ -2032,7 +2172,8 @@ window.addEventListener('error', function (e) {
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType === "mouse") return;
+      if (document.getElementById("tstick-l")) return;
       const r = rect();
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
@@ -2048,7 +2189,7 @@ window.addEventListener('error', function (e) {
         }
       }
     });
-    const end = (e) => {
+    const endCanvas = (e) => {
       for (const s of ["left", "right"]) {
         const t = self.touch[s];
         if (t && t.id === e.pointerId) {
@@ -2058,54 +2199,156 @@ window.addEventListener('error', function (e) {
         }
       }
     };
-    canvas.addEventListener("pointerup", end);
-    canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("pointerup", endCanvas);
+    canvas.addEventListener("pointercancel", endCanvas);
   }
+
+  // ---- Achsen-Statistik: Ruhelage und Ausschlag pro Achse ----
+  Input.prototype.trackAxes = function (pad) {
+    const a = pad.axes || [];
+    for (let i = 0; i < a.length; i++) {
+      let s = this.axStat[i];
+      if (!s) s = this.axStat[i] = { rest: a[i], min: a[i], max: a[i] };
+      if (a[i] < s.min) s.min = a[i];
+      if (a[i] > s.max) s.max = a[i];
+    }
+  };
+
+  Input.prototype.pickLayout = function (pad) {
+    const a = pad.axes || [];
+    const range = (i) => { const s = this.axStat[i]; return s ? s.max - s.min : 0; };
+    const rest = (i) => { const s = this.axStat[i]; return Math.abs(s ? s.rest : (a[i] || 0)); };
+
+    // Wenn eine Achse ausserhalb der Zuordnung bewegt wird, waehrend eine zugeordnete
+    // Achse tot ist, ist die Zuordnung falsch -> aus den aktivsten Achsen neu bestimmen.
+    if (this.layout) {
+      const L = this.layout;
+      let minMapped = Infinity, bestOut = -1, bestOutAct = 0;
+      for (const i of L) minMapped = Math.min(minMapped, range(i));
+      for (let i = 0; i < a.length; i++) {
+        if (L.indexOf(i) >= 0) continue;
+        if (range(i) > bestOutAct) { bestOutAct = range(i); bestOut = i; }
+      }
+      if (bestOut >= 0 && bestOutAct > 0.4 && minMapped < 0.15) {
+        const act = [];
+        for (let i = 0; i < a.length; i++) act.push([i, range(i)]);
+        act.sort((x, y) => y[1] - x[1]);
+        const top = act.slice(0, 4).map((x) => x[0]).sort((x, y) => x - y);
+        if (top.length === 4 && top.join() !== L.join()) { this.layout = top; this.layoutWhy = "Aktivitaet"; }
+        return this.layout;
+      }
+      return this.layout;
+    }
+
+    // Erste Zuordnung: das Layout, dessen vier Achsen am naechsten an der Mitte ruhen
+    let best = null, bestScore = Infinity;
+    for (const L of LAYOUTS) {
+      if (L.some((i) => i >= a.length)) continue;
+      let s = 0;
+      for (const i of L) s += rest(i);
+      if (s < bestScore) { bestScore = s; best = L; }
+    }
+    if (!best) {
+      const cand = [];
+      for (let i = 0; i < a.length; i++) if (rest(i) < 0.35) cand.push(i);
+      while (cand.length < 4) cand.push(cand.length ? cand[cand.length - 1] : 0);
+      best = cand.slice(0, 4);
+      this.layoutWhy = "Ruhelage";
+    } else {
+      this.layoutWhy = "Standard";
+    }
+    this.layout = best;
+    return best;
+  };
 
   Input.prototype.poll = function () {
     const out = {
       throttle: 0, roll: 0, pitch: 0, yaw: 0,
       arm: false, reset: false, mode: false, camera: false, pause: false, help: false,
-      source: "keyboard", connected: false, padName: "",
+      source: "keyboard", connected: false, padName: "", diag: null,
     };
 
-    // ---- gamepad ----
-    let pad = this.pad;
-    if (!pad && navigator.getGamepads) {
-      const list = navigator.getGamepads();
-      for (const p of list) { if (p && p.connected) { pad = p; this.pad = p; this.padName = p.id; break; } }
+    // ---- Gamepad: jede Frame frisch holen (Safari liefert sonst alte Werte) ----
+    let pad = null;
+    if (navigator.getGamepads) {
+      const list = navigator.getGamepads() || [];
+      let first = null;
+      for (const p of list) {
+        if (!p || !p.connected) continue;
+        if (!first) first = p;
+        if (this.padIndex != null && p.index === this.padIndex) { first = p; break; }
+      }
+      pad = first;
+      if (pad && !this.pad) {
+        this.axStat = [];
+        this.layout = null;
+        this.padIndex = pad.index;
+        this.padName = pad.id;
+        if (this.onConnect) this.onConnect(pad.id);
+      }
+      if (!pad && this.pad) {
+        this.padIndex = null;
+        if (this.onDisconnect) this.onDisconnect();
+      }
+      this.pad = pad || null;
     }
+
     if (pad) {
       out.connected = true;
       out.source = "gamepad";
-      out.padName = this.padName;
-      const a = pad.axes, b = pad.buttons;
-      const lx = dz(a[0] || 0, 0.08);
-      const ly = dz(a[1] || 0, 0.08);
-      const rx = dz(a[2] || 0, 0.08);
-      const ry = dz(a[3] || 0, 0.08);
-      const r2 = b[7] ? b[7].value : 0;
-      const l2 = b[6] ? b[6].value : 0;
-      out.yaw = -lx;                     // left stick X: yaw (right = right)
-      out.roll = rx;                     // right stick X: roll right positive
-      out.pitch = -ry;                   // right stick Y: up = nose down
-      if (this.throttleMode === "trigger") {
-        out.throttle = r2;
-        out.l2 = l2;
-      } else {
-        // left stick Y: centre = hover throttle, full range spans 0..1
-        out.throttle = clamp(this.hoverThrottle + (-ly) * 0.65, 0, 1);
+      out.padName = pad.id;
+      this.trackAxes(pad);
+
+      const L = this.pickLayout(pad);
+      const a = pad.axes || [];
+      const b = pad.buttons || [];
+      const lx = dz(a[L[0]] || 0, 0.08);
+      const ly = dz(a[L[1]] || 0, 0.08);
+      const rx = dz(a[L[2]] || 0, 0.08);
+      const ry = dz(a[L[3]] || 0, 0.08);
+
+      const pressed = (i) => !!(b[i] && (b[i].pressed || b[i].value > 0.5));
+      const l2 = b[6] ? (b[6].value || 0) : 0;
+
+      // Trigger: als Knopf oder (iOS) als Achse ausserhalb der Stick-Achsen
+      let trig = b[7] ? (b[7].value || 0) : 0;
+      for (let i = 0; i < a.length; i++) {
+        if (L.indexOf(i) >= 0) continue;
+        const st = this.axStat[i];
+        if (!st) continue;
+        const span = 1 - st.rest;
+        const v = Math.abs(span) > 0.2 ? (a[i] - st.rest) / span : 0;
+        if (v > trig) trig = v;
       }
-      const pressed = (i) => b[i] && (b[i].pressed || b[i].value > 0.5);
-      out.arm = pressed(0);     // cross
-      out.reset = pressed(1) || l2 > 0.7;  // circle / L2
-      out.mode = pressed(2);    // square
-      out.camera = pressed(3);  // triangle
-      out.pause = pressed(9) || pressed(8);
-      out.help = pressed(8);
+      trig = clamp(trig, 0, 1);
+
+      out.yaw = -lx;
+      out.roll = rx;
+      out.pitch = -ry;
+
+      const stickThr = clamp(this.hoverThrottle + (-ly) * 0.65, 0, 1);
+      // Gas: linker Stick (Mitte = Schweben) und R2 gleichzeitig akzeptiert - was mehr gibt, gilt.
+      out.throttle = this.throttleMode === "trigger" ? trig : Math.max(stickThr, trig);
+
+      // Knoepfe auf Flanken pruefen
+      const edge = (k, v) => { const prev = !!this.padPrev[k]; this.padPrev[k] = v; return v && !prev; };
+      out.arm = edge("arm", pressed(0));
+      out.reset = edge("reset", pressed(1) || l2 > 0.7);
+      out.mode = edge("mode", pressed(2));
+      out.camera = edge("camera", pressed(3));
+      out.pause = edge("pause", pressed(9) || pressed(8));
+      out.help = edge("help", pressed(8));
+      out.diag = {
+        id: pad.id, mapping: pad.mapping || "", index: pad.index,
+        axes: a.length, buttons: b.length,
+        layout: L, why: this.layoutWhy, raw: Array.from(a),
+        thr: out.throttle, roll: out.roll, pitch: out.pitch, yaw: out.yaw,
+      };
+    } else {
+      this.padPrev = {};
     }
 
-    // ---- keyboard (always merged; keys win when pressed) ----
+    // ---- Tastatur (immer dazu, Tasten gewinnen) ----
     const k = this.keys;
     let kThr = 0, kRoll = 0, kPitch = 0, kYaw = 0, used = false;
     if (k.KeyW) { kThr += 1; used = true; }
@@ -2116,12 +2359,9 @@ window.addEventListener('error', function (e) {
     if (k.ArrowRight) { kRoll += 1; used = true; }
     if (k.ArrowUp) { kPitch += 1; used = true; }
     if (k.ArrowDown) { kPitch -= 1; used = true; }
-    if (used && out.source !== "gamepad") out.source = "keyboard";
     if (kThr !== 0) this.keyThrottle = clamp(this.keyThrottle + kThr * 0.02, 0, 1);
     if (used) {
-      if (!out.connected || Math.abs(kThr) > 0) {
-        out.throttle = Math.max(out.throttle, this.keyThrottle);
-      }
+      out.throttle = Math.max(out.throttle, this.keyThrottle);
       out.roll += kRoll;
       out.pitch += kPitch;
       out.yaw += kYaw;
@@ -2134,34 +2374,68 @@ window.addEventListener('error', function (e) {
     if (k.Escape && this.edges.Escape) out.pause = true;
     if (k.KeyH && this.edges.KeyH) out.help = true;
 
-    // ---- touch ----
+    // ---- Touch-Sticks ----
     const L0 = this.touch.leftVec, R0 = this.touch.rightVec;
-    const anyStick = Math.hypot(L0[0], L0[1]) > 0.02 || Math.hypot(R0[0], R0[1]) > 0.02;
+    const anyStick = this.touch.touched || Math.hypot(L0[0], L0[1]) > 0.02 || Math.hypot(R0[0], R0[1]) > 0.02;
     if (this.touch.active && (anyStick || !out.connected)) {
       out.source = "touch";
-      const L = this.touch.leftVec, R = this.touch.rightVec;
-      out.throttle = clamp(this.hoverThrottle + (-L[1]) * 0.65, 0, 1);
-      out.yaw = -L[0];
-      out.roll = R[0];
-      out.pitch = -R[1];
+      out.throttle = clamp(this.hoverThrottle + (-L0[1]) * 0.65, 0, 1);
+      out.yaw = -L0[0];
+      out.roll = R0[0];
+      out.pitch = -R0[1];
     }
+
+    // ---- On-Screen-Knoepfe ----
+    if (this.ui.arm) { out.arm = true; this.ui.arm = false; }
+    if (this.ui.mode) { out.mode = true; this.ui.mode = false; }
 
     out.throttle = clamp(out.throttle, 0, 1);
     out.roll = clamp(out.roll, -1, 1);
     out.pitch = clamp(out.pitch, -1, 1);
     out.yaw = clamp(out.yaw, -1, 1);
 
+    this.lastThr = out.throttle;
+    this.lastRoll = out.roll;
+    this.lastPitch = out.pitch;
+    this.lastYaw = out.yaw;
+
     this.edges = {};
     return out;
   };
 
-  Input.prototype.pressed = function (code) { return !!this.edges[code]; };
-  Input.prototype.clearEdges = function () { this.edges = {}; };
+  // Text fuer den Stick-Test im Spiel
+  Input.prototype.diagText = function () {
+    const p = this.pad;
+    const lines = [];
+    if (!p) {
+      lines.push("Kein Controller gefunden.");
+      lines.push("");
+      lines.push("Tastatur: W/S Gas, Pfeiltasten Neigen, A/D Gieren");
+      lines.push("Touch: linke Seite Gas/Yaw, rechte Seite Pitch/Roll");
+      return lines.join("\n");
+    }
+    const a = p.axes || [], b = p.buttons || [];
+    const btn = [];
+    for (let i = 0; i < b.length; i++) if (b[i] && (b[i].pressed || b[i].value > 0.5)) btn.push(i);
+    const f = (v) => (v === undefined ? "--" : (v < 0 ? "" : " ") + v.toFixed(2));
+    lines.push("id: " + p.id);
+    lines.push("mapping: " + (p.mapping || "(leer)"));
+    lines.push("index " + p.index + " · Achsen " + a.length + " · Knoepfe " + b.length);
+    lines.push("Layout LX,LY,RX,RY: " + (this.layout ? this.layout.join(",") : "-") + " (" + this.layoutWhy + ")");
+    lines.push("");
+    lines.push("Achsen: " + Array.from(a).map(f).join(" "));
+    lines.push("gedrueckt: " + (btn.length ? btn.join(", ") : "-"));
+    lines.push("");
+    lines.push("Gas " + (this.lastThr || 0).toFixed(2) + " · Roll " + (this.lastRoll || 0).toFixed(2) +
+      " · Pitch " + (this.lastPitch || 0).toFixed(2) + " · Yaw " + (this.lastYaw || 0).toFixed(2));
+    return lines.join("\n");
+  };
 
   root.FPVInput = Input;
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== audio.js ==== */
+</script>
+<script>
 // audio.js - simple motor sound (WebAudio, no assets)
 (function (root) {
   function MotorAudio() {
@@ -2289,7 +2563,8 @@ window.addEventListener('error', function (e) {
   root.FPVAudio = MotorAudio;
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* ==== main.js ==== */
+</script>
+<script>
 // main.js - game loop, camera, HUD, course logic
 (function () {
   const M = window.FPVMath;
@@ -2302,11 +2577,11 @@ window.addEventListener('error', function (e) {
 
   const DEFAULTS = {
     fov: 120, tilt: 25, rates: 800, expo: 0.35,
-    quality: "med", sound: "on", throttleMode: "trigger", startMode: "angle",
+    quality: "med", sound: "on", throttleMode: "stick", startMode: "angle", autoArm: true,
   };
   let settings = Object.assign({}, DEFAULTS);
   try {
-    const raw = localStorage.getItem("fpvsim.settings");
+    const raw = localStorage.getItem("fpvsim.settings2");
     if (raw) settings = Object.assign(settings, JSON.parse(raw));
   } catch (e) { /* ignore */ }
 
@@ -2317,6 +2592,7 @@ window.addEventListener('error', function (e) {
   };
 
   let renderer, world, quad, input, audio;
+  let diagOpen = false;
   let view = null;
   let lastT = 0, acc = 0;
   const FIXED = 1 / 400;
@@ -2339,6 +2615,7 @@ window.addEventListener('error', function (e) {
     orbitAngle: 0.6,
     prevGateSide: null,
     toastT: 0,
+    diagT: 0,
     ready: false,
   };
 
@@ -2350,7 +2627,7 @@ window.addEventListener('error', function (e) {
   }
 
   function saveSettings() {
-    try { localStorage.setItem("fpvsim.settings", JSON.stringify(settings)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("fpvsim.settings2", JSON.stringify(settings)); } catch (e) { /* ignore */ }
   }
 
   // ---------------- init ----------------
@@ -2594,6 +2871,15 @@ window.addEventListener('error', function (e) {
           audio.beep(440, 0.12, 0.10);
         }
       }
+    }
+    // Not-Armen: wer Gas gibt, will fliegen. Motoren scharf, ohne extra Knopf.
+    const qs = quad.state;
+    if (!qs.armed && !qs.crashed && settings.autoArm !== false && inp.throttle > 0.55) {
+      qs.armed = true;
+      state.lapStart = performance.now();
+      state.lapTime = 0;
+      toast("ARMED — Motoren scharf", 1200);
+      audio.beep(880, 0.09, 0.12);
     }
     if (inp.reset) {
       respawn();
@@ -2855,7 +3141,23 @@ window.addEventListener('error', function (e) {
       });
     }
 
-    $("touchhint").style.display = input.touch.active ? "block" : "none";
+    const touchUi = input.touch.device || input.touch.active || params.has("touch");
+    const th = $("touchhint"), tb = $("touchbtns");
+    th.classList.toggle("show", touchUi);
+    th.classList.toggle("dim", inp.source === "gamepad");
+    tb.classList.toggle("show", touchUi);
+    const ab = $("btn-arm");
+    if (ab) {
+      ab.textContent = s.crashed ? "RESET" : s.armed ? "STOP" : "ARM";
+      ab.classList.toggle("armed", s.armed);
+    }
+    const mb = $("btn-mode");
+    if (mb) mb.textContent = s.mode === "acro" ? "ACRO" : "ANGLE";
+
+    if (diagOpen && performance.now() - state.diagT > 150) {
+      state.diagT = performance.now();
+      $("diag-text").textContent = input.diagText();
+    }
   }
 
   function projectPoint(p) {
@@ -2889,7 +3191,7 @@ window.addEventListener('error', function (e) {
     state.camera = "fpv";
     state.chasePos = null;
     respawn();
-    toast("✕ / Leertaste zum Scharfschalten", 2600);
+    toast("Linker Stick hoch = Gas · ARM-Knopf unten", 3000);
   }
 
   function togglePause() {
@@ -2899,6 +3201,8 @@ window.addEventListener('error', function (e) {
     } else if (state.mode === "paused") {
       state.mode = "flying";
       $("pause").classList.remove("show");
+      $("diag-panel").classList.remove("show");
+      diagOpen = false;
     }
   }
 
@@ -2911,6 +3215,8 @@ window.addEventListener('error', function (e) {
     $("btn-resume").addEventListener("click", togglePause);
     $("btn-restart").addEventListener("click", () => { $("pause").classList.remove("show"); state.mode = "flying"; respawn(); });
     $("btn-menu").addEventListener("click", () => { $("pause").classList.remove("show"); showMenu(); });
+    $("btn-diag").addEventListener("click", () => { diagOpen = true; $("diag-text").textContent = input.diagText(); $("diag-panel").classList.add("show"); });
+    $("btn-diag-back").addEventListener("click", () => { diagOpen = false; $("diag-panel").classList.remove("show"); });
 
     canvas.addEventListener("pointerdown", () => { if (audio) { audio.init(); audio.resume(); } }, { once: true });
 

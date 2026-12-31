@@ -1,5 +1,5 @@
 // FPV Sim - offline cache for the app shell
-const CACHE = "fpv-sim-v1";
+const CACHE = "fpv-sim-v2";
 const SHELL = ["./", "index.html", "icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
