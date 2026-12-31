@@ -3383,6 +3383,14 @@ window.addEventListener('error', function (e) {
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    // neue Fassung uebernimmt: einmal neu laden, damit kein alter Stand stehen bleibt
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache is optional */ });
   });
